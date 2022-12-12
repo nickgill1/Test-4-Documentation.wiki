@@ -4,9 +4,9 @@ Welcome to the Test-4-Documentation wiki!
 
 `cd /lustre/isaac/scratch/ngill1`
 
-`mkdir Trimmed_reads`
+`mkdir lab_RNA_seq`
 
-`cd Trimmed_reads/`
+`cd lab_RNA_seq/`
 
 `cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads .`
 
