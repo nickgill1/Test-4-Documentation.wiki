@@ -40,6 +40,14 @@ Welcome to the Test-4-Documentation wiki!
 
 `cd Trimmed_reads/`
 
+`ls *.fq > filenames.txt`
 
+`cd ../`
+
+`cp Trimmed_reads/filenames.txt .`
+
+`ln -s /lustre/isaac/scratch/ngill1/lab_RNA_seq/Trimmed_reads/*.fq .`
+
+`sbatch star_script.qsh`
 
 
