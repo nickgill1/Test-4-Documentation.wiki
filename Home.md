@@ -49,5 +49,3 @@ Welcome to the Test-4-Documentation wiki!
 `ln -s /lustre/isaac/scratch/ngill1/lab_RNA_seq/Trimmed_reads/*.fq .`
 
 `sbatch star_script.qsh`
-
-
