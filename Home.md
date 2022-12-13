@@ -133,8 +133,8 @@ time /lustre/isaac/proj/UTK0208/rnaseq/software/salmon-1.9.0_linux_x86_64/bin/sa
 #SBATCH -A ISAAC-UTK0208
 #SBATCH -p condo-epp622
 #SBATCH -q condo
-#SBATCH -t 00:20:00
-#SBATCH --mem-per-cpu=8G
+#SBATCH -t 02:00:00
+#SBATCH --mem-per-cpu=16G
 #SBATCH --array=1-20
 
 readonefile=$(sed -n -e "${SLURM_ARRAY_TASK_ID} p" filenames.txt)
@@ -153,7 +153,7 @@ quant \
 -2 $readtwofile \
 --validateMappings \
 -o $quantdir \
---threads 4
+--threads 8
 ```
 
    
