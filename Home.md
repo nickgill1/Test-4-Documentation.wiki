@@ -118,5 +118,42 @@ time /lustre/isaac/proj/UTK0208/rnaseq/software/salmon-1.9.0_linux_x86_64/bin/sa
 ```
 `sbatch salmon_index.qsh`
 
+`cd ../salmon/`
+
+`cp ../star/filenames.txt .`
+
+`ln -s /lustre/isaac/scratch/ngill1/lab_RNA_seq/Trimmed_reads/*.fq .`
+
+`nano salmon_script.qsh`
+
+```#!/bin/bash
+#SBATCH -J salmonTA
+#SBATCH --nodes=1
+#SBATCH --ntasks=8
+#SBATCH -A ISAAC-UTK0208
+#SBATCH -p condo-epp622
+#SBATCH -q condo
+#SBATCH -t 00:20:00
+#SBATCH --mem-per-cpu=8G
+#SBATCH --array=1-20
+
+readonefile=$(sed -n -e "${SLURM_ARRAY_TASK_ID} p" filenames.txt)
+echo "readonefile is $readonefile"
+readtwofile=$(echo $readonefile | sed 's/_1.trimmed.paired.fq/_2.trimmed.paired.fq/')
+echo "readtwofile is $readtwofile"
+quantdir=$(echo $readonefile | sed 's/_1.trimmed.paired.fq/_quant/')
+echo "quantdir is $quantdir"
+
+time \
+/lustre/isaac/proj/UTK0208/rnaseq/software/salmon-1.9.0_linux_x86_64/bin/salmon \
+quant \
+-i /lustre/isaac/scratch/ngill1/mouse_genome/salmon_transcripts_index \
+-l IU \
+-1 $readonefile \
+-2 $readtwofile \
+--validateMappings \
+-o $quantdir \
+--threads 4
+```
 
    
