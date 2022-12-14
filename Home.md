@@ -94,8 +94,14 @@ STAR \
 ```
 sbatch star_script.qsh
 ```
-Mapping results listed in the Excel file came from _____ file
-
+Mapping results listed in the Excel file came from `*Log.final.out` (* denoting the sample i.e., B_AI56, B_C12, SQ_AI1, etc.) file according to the sample. The file was opened using nano
+```
+nano *Log.final.out
+```
+To find the reads per gene results for STAR, I used `egrep` to pull out all columns at once from the `*ReadsPerGene.out.tab` (* denoting the sample i.e., B_AI56, B_C12, SQ_AI1, etc.) file according to each sample. The column after the gene name (i.e., second column) provided the number of reads mapped to each gene
+```
+egrep 'Wnt4|Ctnnb1|Pkm|Fasn' *ReadsPerGene.out.tab
+```
 
 ## Indexing genome for Salmon and mapping with Salmon
 ```
@@ -187,7 +193,12 @@ I used sbatch to submit the job and execute the script
 ```
 sbatch salmon_script.qsh
 ```
-Results came from ______ file and recorded in Excel spreadsheet
+Mapping results came from the `salmon_quant.log` file within each sample's `*_quant` (* denoting the sample i.e., B_AI56, B_C12, SQ_AI1, etc.) directory and were recorded in the results Excel spreadsheet.
 ```
-egrep 'Wnt4|Ctnnb1|Pkm|Fasn'
+cd *_quant/logs/
+nano salmon_quant.log
+```
+To pull out the number of reads per transcript, `egrep` was used with the specific gene identifier (i.e. NM_009523.2, NM_007614.3, etc.) with the `quant.sf` file also within the `logs/` directory. The last column returned from `egrep` was used as the number of reads per transcript and recorded in my results Excel spreadsheet. 
+```
+egrep 'NM_009523.2|NM_007614.3|NM_001253883.2|NM_011099.4|NM_007988.3|XM_030245556.1' quant.sf
 ```
