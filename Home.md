@@ -1,51 +1,61 @@
-Welcome to the Test-4-Documentation wiki!
+# Test 4 Documentation
 
-### Test 4 Documentation
+## Set Up 
 
-`cd /lustre/isaac/scratch/ngill1`
-
-`mkdir lab_RNA_seq`
-
-`cd lab_RNA_seq/`
-
-`cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads .`
-
-`cd ../`
-
-`mkdir mouse_genome`
-
-`cd mouse_genome/`
-
-`cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/GCF_000001635.27_GRCm39/ .`
-
-`cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/STAR_idx/ .`
-
-`cd ../`
-
-`mkdir star`
-
-`mkdir salmon`
-
-`cd star/`
-
-`nano star_script.qsh`
-
-`cd ../salmon/`
-
-`nano salmon_script.qsh`
-
-`cd ../star/`
-
-`ln -s /lustre/isaac/scratch/ngill1/lab_RNA_seq/Trimmed_reads/*.fq .`
-
-`ls *.fq > filenames.txt`
-
-`/lustre/isaac/proj/UTK0208/rnaseq/software/gffread-0.12.7.Linux_x86_64/gffread -E ../mouse_genome/GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.gff -T -o GCF_000001635.27_GRCm39_genomic.gtf
-`
-
-`sbatch star_script.qsh`
-
-```#!/bin/bash
+I ssh into ISAAC and move into my directory
+```
+cd /lustre/isaac/scratch/ngill1
+```
+In my directory `ngill1/`, I created a directory to hold the RNAseq data files and moved into the directory
+```
+mkdir lab_RNA_seq
+cd lab_RNA_seq/
+```
+I then copied the RNAseq files from my lab mate's directory in ISAAC into the `lab_RNA_seq/` directory
+```
+cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads .
+```
+```
+cd ../`
+```
+Moving back into `ngill1/`, I made a directory to hold the mouse genome that I will be mapping to
+```
+mkdir mouse_genome
+cd mouse_genome/
+```
+Again from my lab mate's directory in ISAAC, I copied the original mouse genome directory and the genome indexed for Star directory
+```
+cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/GCF_000001635.27_GRCm39/ .
+cp -r /lustre/isaac/scratch/aelshaar/RNA_seq_DrB_novogene/analysis/2_trimmomatic/Trimmed_reads/STAR_idx/ .
+```
+```
+cd ../
+```
+Back in `ngill1/` directory, I went ahead and created a directory for each mapping
+```
+mkdir star
+mkdir salmon
+```
+## Converting Genome from GFF to GTF and Mapping with Star
+```
+cd star/
+```
+In `star/` directory, I symbolically linked the 20 fastq files and listed the 20 names into `filenames.txt`
+```
+ln -s /lustre/isaac/scratch/ngill1/lab_RNA_seq/Trimmed_reads/*.fq .
+ls *.fq > filenames.txt
+```
+Since I needed to provide the number of reads mapped to each gene in the results, I converted the genome from a GFF to a GTF file so that I could use the `--sjdbGTFfile` parameter when mapping to output a file containing the reads per gene
+```
+/lustre/isaac/proj/UTK0208/rnaseq/software/gffread-0.12.7.Linux_x86_64/gffread -E ../mouse_genome/GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.gff -T -o GCF_000001635.27_GRCm39_genomic.gtf
+```
+With everything in place, I wrote a script for Star mapping in nano as a .qsh file
+```
+nano star_script.qsh
+```
+The script below is for paired-end read mapping and counting because we have 20 reads total and 10 pairs
+```
+#!/bin/bash
 #SBATCH -J star-mapTA
 #SBATCH --nodes=1
 #SBATCH --ntasks=8
@@ -79,20 +89,31 @@ STAR \
 --quantMode TranscriptomeSAM GeneCounts \
 --sjdbGTFfile /lustre/isaac/scratch/ngill1/star/GCF_000001635.27_GRCm39_genomic.gtf
 ```
+`sbatch` was used to submit the job and execute the script
+
+```
+sbatch star_script.qsh
+```
+Mapping results listed in the Excel file came from _____ file
 
 
+## Indexing genome for Salmon and mapping with Salmon
+```
+cd ../mouse_genome/
+```
+I downloaded the transcriptome file from NCBI to my own computer, then secure copied the file into the `mouse_genome/` directory. This step is necessary because I needed to index the genome for Salmon. The genome I used for Star had already been indexed for Star.
+```
+scp GCF_000001635.27_GRCm39_rna.fna ngill1@dtn1.isaac.utk.edu:/lustre/isaac/scratch/ngill1/mouse_genome
+```
 
+```
+cat GCF_000001635.27_GRCm39_rna.fna GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna > GCF_000001635.27_GRCm39.DECOY.fna
+```
 
-`cd ../mouse_genome/`
-
-#from my computer to ISAAC#
-`scp GCF_000001635.27_GRCm39_rna.fna ngill1@dtn1.isaac.utk.edu:/lustre/isaac/scratch/ngill1/mouse_genome`
-
-`cat GCF_000001635.27_GRCm39_rna.fna GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna > GCF_000001635.27_GRCm39.DECOY.fna`
-
-`grep "^>" GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna | cut -d " " -f 1 > name.DECOY.txt`
-
-`sed -i.bak -e 's/>//g' name.DECOY.txt`
+```
+grep "^>" GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna | cut -d " " -f 1 > name.DECOY.txt
+sed -i.bak -e 's/>//g' name.DECOY.txt
+```
 
 `nano salmon_index.qsh`
 
