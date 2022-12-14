@@ -188,4 +188,6 @@ I used sbatch to submit the job and execute the script
 sbatch salmon_script.qsh
 ```
 Results came from ______ file and recorded in Excel spreadsheet
-   
+```
+egrep 'Wnt4|Ctnnb1|Pkm|Fasn'
+```
