@@ -34,6 +34,17 @@ Welcome to the Test-4-Documentation wiki!
 
 `nano salmon_script.qsh`
 
+`cd ../star/`
+
+`ln -s /lustre/isaac/scratch/ngill1/lab_RNA_seq/Trimmed_reads/*.fq .`
+
+`ls *.fq > filenames.txt`
+
+`/lustre/isaac/proj/UTK0208/rnaseq/software/gffread-0.12.7.Linux_x86_64/gffread -E ../mouse_genome/GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.gff -T -o GCF_000001635.27_GRCm39_genomic.gtf
+`
+
+`sbatch star_script.qsh`
+
 ```#!/bin/bash
 #SBATCH -J star-mapTA
 #SBATCH --nodes=1
@@ -65,24 +76,10 @@ STAR \
 --readFilesIn $readonefile $readtwofile \
 --outFileNamePrefix $outprefix \
 --outSAMtype BAM SortedByCoordinate \
---quantMode TranscriptomeSAM GeneCounts
+--quantMode TranscriptomeSAM GeneCounts \
+--sjdbGTFfile /lustre/isaac/scratch/ngill1/star/GCF_000001635.27_GRCm39_genomic.gtf
 ```
 
-`cd ../star/`
-
-`ln -s ../lab_RNA_seq/Trimmed_reads/`
-
-`cd Trimmed_reads/`
-
-`ls *.fq > filenames.txt`
-
-`cd ../`
-
-`cp Trimmed_reads/filenames.txt .`
-
-`ln -s /lustre/isaac/scratch/ngill1/lab_RNA_seq/Trimmed_reads/*.fq .`
-
-`sbatch star_script.qsh`
 
 
 
