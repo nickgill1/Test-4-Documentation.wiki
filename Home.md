@@ -105,19 +105,21 @@ I downloaded the transcriptome file from NCBI to my own computer, then secure co
 ```
 scp GCF_000001635.27_GRCm39_rna.fna ngill1@dtn1.isaac.utk.edu:/lustre/isaac/scratch/ngill1/mouse_genome
 ```
-
+I then concatenated the genome to the end of the transcriptome
 ```
 cat GCF_000001635.27_GRCm39_rna.fna GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna > GCF_000001635.27_GRCm39.DECOY.fna
 ```
-
+I moved all the chromosome names into `name.DECOY.txt`
 ```
 grep "^>" GCF_000001635.27_GRCm39/GCF_000001635.27_GRCm39_genomic.fna | cut -d " " -f 1 > name.DECOY.txt
 sed -i.bak -e 's/>//g' name.DECOY.txt
 ```
-
-`nano salmon_index.qsh`
-
-```#!/bin/bash
+To index the genome for Salmon, I wrote `salmon_index.qsh`
+```
+nano salmon_index.qsh
+```
+```
+#!/bin/bash
 #SBATCH -J index
 #SBATCH --nodes=1
 #SBATCH --ntasks=2
@@ -134,17 +136,25 @@ time /lustre/isaac/proj/UTK0208/rnaseq/software/salmon-1.9.0_linux_x86_64/bin/sa
         --decoys name.DECOY.txt \
         -k 31
 ```
-`sbatch salmon_index.qsh`
-
-`cd ../salmon/`
-
-`cp ../star/filenames.txt .`
-
-`ln -s /lustre/isaac/scratch/ngill1/lab_RNA_seq/Trimmed_reads/*.fq .`
-
-`nano salmon_script.qsh`
-
-```#!/bin/bash
+I used sbatch to submit the job and execute the script
+```
+sbatch salmon_index.qsh`
+```
+I moved back to my `salmon/` directory to map the indexed genome with Salmon
+```
+cd ../salmon/
+```
+To map with Salmon, I needed the `filenames.txt` and the RNAseq reads, so I copied over the `filenames.txt` file and created a symbolic link to the reads
+```
+cp ../star/filenames.txt .
+ln -s /lustre/isaac/scratch/ngill1/lab_RNA_seq/Trimmed_reads/*.fq .
+```
+I wrote a script to map the reads to the genome using Salmon
+```
+nano salmon_script.qsh
+```
+```
+#!/bin/bash
 #SBATCH -J salmonTA
 #SBATCH --nodes=1
 #SBATCH --ntasks=8
@@ -173,5 +183,9 @@ quant \
 -o $quantdir \
 --threads 8
 ```
-
+I used sbatch to submit the job and execute the script
+```
+sbatch salmon_script.qsh
+```
+Results came from ______ file and recorded in Excel spreadsheet
    
